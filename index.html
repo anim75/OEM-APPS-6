@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One Platform</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#26343a">
+<meta name="description" content="Clickable Android prototype of One Platform, a launcher app that holds five apps: QuizMuiz, XoshPlay, mKiddo, 2 Cup Cha and DramaPack. Tap an app to go to its Play Store page, install it and open it, or open it straight away when it is already on the phone. Frosted glass folders for Gaming, News, Drama and Kids over a blurred phone home screen, in English and Bangla.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wdth,wght@75..125,400..800&display=swap">
+<style>
+:root{color-scheme:dark;--ground:#26343a;--ink:#15111f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:#fff;font:400 17px/1.45 "Anek Bangla","Noto Sans Bengali",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1,h2,p{margin:0}h2,small,.panel>p{text-wrap:balance}img{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.stage{min-height:100svh;display:grid;grid-template-columns:minmax(0,420px) minmax(0,440px);gap:clamp(32px,7vw,110px);justify-content:center;align-items:center;padding:24px}
+.phone{position:relative;width:100%;max-width:404px;height:min(846px,calc(100svh - 48px));min-height:600px;margin:auto;background:#0c0a12;border-radius:48px;padding:9px;box-shadow:0 30px 70px -18px #000a,0 0 0 1px #ffffff30}
+.glass{position:relative;height:100%;border-radius:40px;overflow:hidden;display:flex;flex-direction:column;background:#10171a}
+.sys{flex:none;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;padding:8px 24px 2px;height:34px;transition:background .2s,color .2s;z-index:3}
+.sys svg{display:block}
+.view{container-type:inline-size;flex:1;position:relative;overflow:hidden;min-height:0}
+.scr{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;animation:in .24s cubic-bezier(.2,.8,.2,1)}
+.scr::-webkit-scrollbar{display:none}
+@keyframes in{from{transform:scale(.94);opacity:.2}}
+.keys{flex:none;display:flex;justify-content:space-around;height:46px;z-index:3;transition:background .2s,color .2s}
+.keys button{width:88px;display:grid;place-items:center}
+.glass :focus-visible{outline-offset:-3px}
+
+/* Wallpaper and launcher, always behind */
+.room{position:fixed;inset:-60px;z-index:-1;filter:blur(38px) brightness(.5)}
+.room svg,.desk>svg{position:absolute;inset:0;width:100%;height:100%}
+.desk{position:absolute;inset:0;padding:62px 18px 58px;display:flex;flex-direction:column;transition:filter .35s,transform .35s}
+.blur .desk{filter:blur(17px) brightness(.8) saturate(1.15);transform:scale(1.12);pointer-events:none}
+.off .desk{visibility:hidden}
+.clock{position:relative;font-size:72px;line-height:.9;font-weight:600;font-stretch:80%}
+.desk p{position:relative}
+.grid{position:relative;margin-top:26px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
+.grid.dock{margin-top:auto;background:#ffffff2e;border-radius:30px;padding:13px 4px 11px}
+.grid button,.grid span{font-size:13.5px;line-height:1.15;font-weight:500;display:grid;justify-items:center;gap:7px;align-content:start;text-shadow:0 1px 3px #000a}
+.grid .ic{width:58px;height:58px}
+.ic.gen{display:grid;place-items:center;background:var(--g)}
+
+/* One Platform: glass folders by category */
+.ic{display:block;border-radius:24%;object-fit:cover}
+.one{display:flex;flex-direction:column;gap:12px;padding:8px 16px 56px;animation:none}
+.one::before,.one::after{content:"";margin:auto}
+.head{display:flex;align-items:end;justify-content:space-between;padding:0 8px 0 18px}
+.head h1{font-size:35px;line-height:1.1;font-weight:700;font-stretch:92%;text-shadow:0 1px 10px #0005}
+.lang{min-height:44px;padding:4px 16px 0;border-radius:99px;font-weight:600;font-size:15px}
+.gl{background:linear-gradient(150deg,#ffffff3d,#ffffff1a 45%,#ffffff2b);-webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5);box-shadow:inset 0 1.5px 1px #ffffffb0,inset 0 -1.5px 1px #ffffff80,inset 1px 0 1px #ffffff45,inset -1px 0 1px #ffffff45,0 18px 44px #0004}
+.folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.folder{border-radius:38px;padding:16px 12px 17px;animation:unfold .42s cubic-bezier(.2,.9,.25,1.08) backwards;animation-delay:calc(var(--i)*60ms)}
+.folder h2{font-size:23px;line-height:1.1;font-weight:700;font-stretch:92%;padding:3px 10px 13px;text-shadow:0 1px 8px #0005}
+.wide{grid-column:1/-1}
+.apps{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.app1 small{display:none}
+.solo .app1{grid-template-columns:78px minmax(0,1fr);justify-items:start;text-align:left;column-gap:16px;row-gap:1px;padding:0 10px;font-size:20px;font-weight:600}
+.solo .tile{grid-row:1/3}.solo .nm{align-self:end}.solo small{display:block;align-self:start;font-size:15.5px;font-weight:400}
+@keyframes unfold{from{transform:scale(.6);opacity:0}}
+.app1{display:grid;width:100%;justify-items:center;gap:9px;font-size:16px;line-height:1.2;font-weight:500;text-shadow:0 1px 4px #0007;transition:scale .15s}
+.app1:active{scale:.92}
+.tile{position:relative;width:78px;height:78px;border-radius:24%;box-shadow:0 5px 14px #0004}
+.tile .ic{width:78px;height:78px;display:block;box-shadow:inset 0 0 0 1px #ffffff30}
+.tile::before{content:"";position:absolute;inset:0;border-radius:24%;background:#0009;opacity:0;transition:opacity .2s}
+.tile::after{content:"";position:absolute;inset:17px;border-radius:50%;background:conic-gradient(#fff calc(var(--p)*1%),#ffffff40 0);opacity:0;transition:opacity .2s}
+.load .tile::before,.load .tile::after{opacity:1}
+.tag{position:absolute;right:-6px;bottom:-6px;width:27px;height:27px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px #0006}
+.on .tag,.load .tag{display:none}
+.note{text-align:center;font-size:15.5px;text-shadow:0 1px 5px #000a}
+.glass .one :focus-visible{outline-offset:4px;border-radius:18px}
+@media(max-height:760px){.one{gap:8px;padding-top:2px}.folders{gap:9px}.folder{padding:10px 12px 11px;border-radius:32px}.folder h2{font-size:20px;padding-bottom:8px}.tile,.tile .ic{width:68px;height:68px}.app1{gap:6px}}
+@container(max-width:350px){.tile,.tile .ic{width:68px;height:68px}.app1{font-size:15px}.head h1{font-size:30px}.solo .app1{grid-template-columns:68px minmax(0,1fr)}}
+
+/* Play */
+.play{background:#fff;color:#1c1c1c;padding:4px 20px 24px}
+.bar{display:flex;align-items:center;gap:6px;height:52px;font-weight:600;font-size:17px;margin-left:-12px}
+.bar button{width:44px;height:44px;display:grid;place-items:center}
+.hd{display:flex;gap:18px;align-items:center;margin:8px 0 20px}
+.ring{position:relative;width:84px;height:84px;flex:none;border-radius:50%;display:grid;place-items:center}
+.ring .ic{width:84px;height:84px;transition:all .25s}
+.busy .ring{background:conic-gradient(#0b7a4b calc(var(--p)*1%),#e3e8e5 0)}
+.busy .ring::after{content:"";position:absolute;inset:4px;background:#fff;border-radius:50%}
+.busy .ring .ic{width:50px;height:50px;z-index:1}
+.hd h2{font-size:27px;line-height:1.1;font-weight:700}
+.hd p{color:#4c5a53;font-size:15.5px;margin-top:3px}
+.go{width:100%;min-height:48px;border-radius:99px;background:#0b7a4b;color:#fff;font-weight:600;font-size:17px;padding-top:3px}
+.alt{background:#fff;color:#0b7a4b;box-shadow:inset 0 0 0 1.5px #b9c9c0}
+.two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.shots{display:flex;gap:10px;overflow-x:auto;margin:22px -20px 18px;padding:0 20px;scrollbar-width:none}
+.shots div{flex:none;width:148px;height:262px;border-radius:14px;background:var(--s) top/cover;box-shadow:inset 0 0 0 1px #0002}
+.shots div+div{background-position:0 62%}
+.mock{font-size:14px;color:#5c655f;margin-top:16px}
+
+/* Apps */
+.app{background:var(--bg)}
+.app img{width:100%}
+.foot{position:absolute;left:0;right:0;bottom:0;z-index:2}
+.splash{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:var(--c);animation:out .3s .75s forwards;pointer-events:none}
+.splash img{width:118px;border-radius:24%;animation:pop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes pop{from{scale:.4}}@keyframes out{to{opacity:0;visibility:hidden}}
+.story{position:relative;margin:0 13px 14px;border-radius:4px;overflow:hidden}
+.story img{height:290px;object-fit:cover}
+.story h2{position:absolute;inset:auto 0 0;color:#fff;background:#24120bd9;padding:14px 16px 12px;font-size:22px;line-height:1.3;font-weight:600}
+
+/* Panel */
+.panel h2{font-size:clamp(38px,4.4vw,56px);line-height:.98;font-weight:800;font-stretch:84%;letter-spacing:-.015em}
+.panel>p{margin:16px 0 24px;max-width:40ch;font-size:18px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0;border-top:1.5px solid #ffffff33}
+.row .ic{width:44px;height:44px}
+.row b{display:block;line-height:1.2;font-size:18px}
+.row a{color:inherit;font-size:15px;text-underline-offset:3px;margin-right:12px;display:inline-block;padding:3px 0}
+.row span{font-size:15px;color:#ffffffc4}
+.sw{appearance:none;width:54px;height:32px;border-radius:99px;background:#ffffff4d;position:relative;margin:6px 0;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:translate .2s}
+.sw:checked{background:#34b36b}.sw:checked::after{translate:22px}
+.lab{display:flex;justify-content:space-between;font-weight:600;font-size:16px;padding-bottom:8px}
+.reset{margin-top:18px;background:#fff;color:var(--ink);border-radius:99px;min-height:46px;padding:3px 24px 0;font-weight:600}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr);padding:16px;gap:36px}.phone{height:min(800px,calc(100svh - 32px))}.panel{max-width:404px;width:100%;margin:0 auto 32px}}
+@media(max-width:480px){.stage{padding:0}.phone{max-width:none;height:100svh;min-height:560px;padding:0;border-radius:0;box-shadow:none;background:none}.glass{border-radius:0}.panel{padding:0 18px}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<clipPath id="one"><path d="M30 14H64V86H42V36H24V22Q30 20 30 14Z"/></clipPath>
+<symbol id="mark" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#15111f"/><g clip-path="url(#one)"><path fill="#3d6bff" d="M0 14h100v14H0z"/><path fill="#a884ff" d="M0 29.5h100v13H0z"/><path fill="#ff465a" d="M0 44h100v13H0z"/><path fill="#e09a2f" d="M0 58.500h100v13H0z"/><path fill="#fff" d="M0 73h100v13H0z"/></g></symbol>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#4f7f9c"/><stop offset=".5" stop-color="#b9a3b4"/><stop offset="1" stop-color="#d98f80"/></linearGradient>
+<symbol id="wall" viewBox="0 0 400 850" preserveAspectRatio="xMidYMid slice"><path fill="url(#sky)" d="M0 0h400v850H0z"/><circle cx="292" cy="318" r="34" fill="#f6d9cf"/><path fill="#6f8796" d="M0 430 70 372l62 40 84-78 78 74 106-62v504H0z"/><path fill="#4b7a73" d="M0 500q90-74 190-22t210-40v412H0z"/><path fill="#2f6a4d" d="M0 590q120-86 230-28t170-34v322H0z"/><path fill="#1f5238" d="M0 690q90-84 220-40t180-24v224H0z"/><g fill="none" stroke="#3b7d52" stroke-width="7" stroke-linecap="round"><path d="M0 726q100-70 220-34t180-22M0 764q110-64 226-32t174-24M0 804q120-58 232-28t168-26M0 842q120-50 236-24t164-24"/></g></symbol></defs></svg>
+<div class="room" aria-hidden="true"><svg><use href="#wall"/></svg></div>
+
+<main class="stage">
+<section class="phone" aria-label="One Platform on an Android phone">
+  <div class="glass" id="glass">
+    <div class="desk" id="desk"></div>
+    <div class="sys" id="sys"><span id="time">9:41</span><svg width="44" height="14" viewBox="0 0 44 14" fill="currentColor" aria-hidden="true"><path d="M0 13 14 0v13zM22 2h18a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM42.500 5H44v4h-1.500z"/></svg></div>
+    <div class="view" id="view"></div>
+    <div class="keys" id="keys">
+      <button id="back" aria-label="Back"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M15 3v14L4 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>
+      <button id="homeKey" aria-label="Home screen"><svg width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="7.500" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+    </div>
+  </div>
+  <div class="sr" aria-live="polite" id="say"></div>
+</section>
+
+<section class="panel">
+  <h2>One app that opens five</h2>
+  <p>Tap an app on the phone. If it is missing, you go to its Play Store page to install it. If it is already there, it opens. A small arrow on a logo means the app is not on the phone yet.</p>
+  <div class="lab"><span>Try both cases</span><span>On this phone</span></div>
+  <div id="rows"></div>
+  <button class="reset" id="reset">Start again</button>
+</section>
+</main>
+
+<script>
+{
+const A=[
+{id:'quiz',n:'QuizMuiz',l:'Quizzes and tournaments',lb:'কুইজ আর টুর্নামেন্ট',c:'#1246e0',on:'#fff',bg:'#01133d',fg:'#fff',op:'50% 30%',site:'quizmuiz.com',d:'Play quizzes by category, join tournaments and climb the daily leaderboard.'},
+{id:'xosh',n:'XoshPlay',l:'Instant mobile games',lb:'ঝটপট মোবাইল গেম',c:'#6a3de8',on:'#fff',bg:'#fff',fg:'#15111f',op:'50% 45%',site:'xoshplay.com',d:'Puzzle, racing and arcade games. Earn points and climb the leaderboard.'},
+{id:'kiddo',n:'mKiddo',l:'Play and learn for kids',lb:'শিশুদের খেলা আর শেখা',c:'#ff465a',on:'#2a0509',bg:'#fff',fg:'#15111f',op:'50% 12%',site:'mkiddo.com',d:'Learning games, stories and cartoons made safe for children.',play:'https://play.google.com/store/apps/details?id=com.momagic.mkiddo'},
+{id:'cha',n:'2 Cup Cha',b:'দুই কাপ চা',l:'Curious stories in Bangla',lb:'মজার আর অবাক করা গল্প',c:'#4a2a1d',on:'#fff',bg:'#fff',fg:'#15111f',op:'56% 50%',site:'2cupcha.com',d:'Surprising stories on science, history, Bangladesh, campus and office life.'},
+{id:'drama',n:'DramaPack',l:'Short dramas, new every week',lb:'ছোট ড্রামা, প্রতি সপ্তাহে নতুন',c:'#a80524',on:'#fff',bg:'#0b0b0b',fg:'#fff',op:'50% 22%',site:'dramapack.com',d:'Romance, revenge and second chances, told in short episodes.'}];
+const C=[['Gaming','গেমিং',['quiz','xosh']],['News','খবর',['cha']],['Drama','ড্রামা',['drama']],['Kids','শিশুদের জন্য',['kiddo']]];
+const by=id=>A.find(a=>a.id===id),$=i=>document.getElementById(i),view=$('view'),bn='০১২৩৪৫',desk=$('desk');
+const START=()=>({quiz:0,xosh:0,kiddo:100,cha:0,drama:0});
+let p=START(),stack=['home','one'],lang='en',timers={};
+const ic=a=>`<img class="ic" src="img/ic-${a.id}.${a.id==='kiddo'?'jpg':'png'}" alt="">`;
+const nm=a=>lang==='bn'&&a.b||a.n;
+const word=a=>{const v=p[a.id];return v>0&&v<100?Math.floor(v)+'%':nm(a)};
+const kind=v=>v>=100?' on':v>0?' load':'';
+const mark=s=>`<svg width="${s}" height="${s}" aria-hidden="true" style="flex:none"><use href="#mark"/></svg>`;
+const count=()=>{const n=A.filter(a=>p[a.id]>=100).length;return lang==='bn'?`৫টির মধ্যে ${bn[n]}টি ফোনে আছে`:`${n} of 5 apps on your phone`};
+
+const S={
+one:()=>`<div class="scr one"><div class="head"><h1>${lang==='bn'?'ওয়ান প্ল্যাটফর্ম':'One Platform'}</h1><button class="lang gl" id="lang">${lang==='bn'?'English':'বাংলা'}</button></div>
+<div class="folders">${C.map(([t,b,ids],i)=>`<section class="folder gl${ids[1]||i===3?' wide':''}${i===3?' solo':''}" style="--i:${i}"><h2>${lang==='bn'?b:t}</h2><div class="apps">${ids.map(by).map(a=>`<button class="app1${kind(p[a.id])}" data-a="${a.id}" style="--p:${p[a.id]}"><span class="tile">${ic(a)}<span class="tag"><svg width="15" height="15" viewBox="0 0 15 15" aria-hidden="true"><path d="M7.5 2v10M3 8l4.500 4.500L12 8" fill="none" stroke="#15111f" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span><span class="nm">${word(a)}</span><small>${lang==='bn'?a.lb:a.l}</small></button>`).join('')}</div></section>`).join('')}</div><p class="note" id="cnt">${count()}</p></div>`,
+home:()=>'',
+play:id=>{const a=by(id),v=p[id],shot=id==='cha'?'cha-list':'app-'+id;return `<div class="scr play ${v>0&&v<100?'busy':''}" style="--p:${v};--s:url(img/${shot}.jpg)"><div class="bar"><button data-back aria-label="Back to One Platform"><svg width="22" height="22" aria-hidden="true"><path d="M13 4l-7 7 7 7M6 11h13" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>Google Play</div>
+<div class="hd"><div class="ring">${ic(a)}</div><div><h2>${a.n}</h2><p id="st">${stat(a)}</p></div></div><div class="two" id="acts">${acts(a)}</div>
+<div class="shots"><div></div>${id==='cha'?'':'<div></div>'}</div><p>${a.d}</p><p class="mock">Sample store page. On a real phone this is the app’s own Google Play listing.</p></div>`},
+app:id=>{const a=by(id),f={quiz:1,xosh:1,drama:1}[id];return `<div class="scr app" tabindex="0" aria-label="${a.n} app" style="--bg:${a.bg}">${id==='cha'?`<img src="img/cha-top.jpg" alt="2cupcha menu and headlines"><div class="story" lang="bn"><img src="img/art-cha.jpg" alt="Octopus on the sea floor"><h2>এমন একটি প্রাণী, যার একটি নয়, তিনটি হৃদয় রয়েছে!</h2></div><img src="img/cha-list.jpg" alt="Most read stories today">`:`<img src="img/app-${id}.jpg" alt="${a.n} home screen">`}${f?'<div style="height:76px"></div>':''}</div>${f?`<img class="foot" style="width:100%" src="img/nav-${id}.${id==='quiz'?'png':'jpg'}" alt="">`:''}<div class="splash" style="--c:${a.c}">${ic(a)}</div>`}
+};
+const G=[['Photos','#e8edf2','#3f7fd0','M6 24l8-10 6 7 4-5 6 8z'],['Music','#e5486b','#fff','M12 24V9l14-3v15M12 24a3 3 0 1 1-1-3M26 21a3 3 0 1 1-1-3'],['Files','#3b82d6','#fff','M6 9h8l3 3h13v14H6z'],['Clock','#23272e','#fff','M18 6a12 12 0 1 0 .1 0zM18 11v8l5 3']],
+D=[['Phone','#35b35a','#fff','M9 7l5 1 1 6-3 2q3 6 8 8l2-3 6 1 1 5q-4 4-12-1T7 16 9 7z'],['Messages','#3478f0','#fff','M6 8h24v16H16l-6 5v-5H6z'],['Browser','#f2f4f7','#2f72c9','M18 6a12 12 0 1 0 .1 0zM6 18h24M18 6q-9 12 0 24M18 6q9 12 0 24'],['Camera','#4a4f58','#fff','M6 11h6l2-3h8l2 3h6v16H6zM18 14a5 5 0 1 0 .1 0z']],
+gen=(L,t)=>L.map(([n,g,c,d])=>`<span><i class="ic gen" style="--g:${g}"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="${d}" fill="none" stroke="${c}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/></svg></i>${t?n:''}</span>`).join('');
+function paintDesk(){desk.innerHTML=`<svg aria-hidden="true"><use href="#wall"/></svg><div class="clock">${clock()}</div><p>${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</p><div class="grid"><button data-one>${mark(58)}One Platform</button>${A.filter(a=>p[a.id]>=100).map(a=>`<button data-run="${a.id}">${ic(a)}${a.n}</button>`).join('')}${gen(G,1)}</div><div class="grid dock">${gen(D)}</div>`}
+function clock(){const t=new Date();return (t.getHours()%12||12)+':'+String(t.getMinutes()).padStart(2,'0')}
+function stat(a){const v=p[a.id];return v>=100?'Installed':v>0?Math.floor(v)+'% downloaded':a.site}
+function acts(a){const v=p[a.id];return v>=100?`<button class="go alt" data-un="${a.id}">Uninstall</button><button class="go" data-run="${a.id}">Open</button>`:v>0?`<button class="go alt" data-un="${a.id}">Cancel</button>`:`<button class="go" data-in="${a.id}">Install</button>`}
+
+function draw(){
+  const [s,id]=stack[stack.length-1].split(':');view.innerHTML=S[s](id);
+  const a=id&&by(id),front=s==='one'||s==='home',[bg,fg]=front?['transparent','#fff']:s==='play'?['#fff','#1c1c1c']:[a.bg,a.fg];
+  $('glass').className='glass'+(s==='one'?' blur':front?'':' off');view.style.pointerEvents=s==='home'?'none':'';desk.inert=s!=='home';paintDesk();
+  for(const e of[$('sys'),$('keys')]){e.style.background=bg;e.style.color=fg}
+  $('time').textContent=clock();
+}
+function go(s){stack.push(s);draw()}
+function back(){if(stack.length>1){stack.pop();draw()}}
+function run(id){if(stack[stack.length-1].startsWith('play'))stack.pop();go('app:'+id);$('say').textContent=by(id).n+' opened'}
+function tap(id){p[id]>=100?run(id):go('play:'+id)}
+function set(id,v){p[id]=v;const done=v>=100||v===0,[s,cur]=stack[stack.length-1].split(':'),a=by(id);
+  if(s==='one'){const c=view.querySelector(`[data-a=${id}]`);c.style.setProperty('--p',v);c.className='app1'+kind(v);c.querySelector('.nm').textContent=word(a);$('cnt').textContent=count();if(done)paintDesk()}
+  else if(s==='play'&&cur===id){const e=view.firstElementChild;e.style.setProperty('--p',v);e.classList.toggle('busy',!done);$('st').textContent=stat(a);$('acts').innerHTML=acts(a)}
+  else if(done&&(s==='home'||s==='app'&&cur===id&&!v)){if(s==='app')stack.pop();draw()}
+  $('sw-'+id).checked=v>=100}
+function stop(id){clearInterval(timers[id]);delete timers[id]}
+function install(id){if(timers[id])return;set(id,1);$('say').textContent='Installing '+by(id).n;
+  timers[id]=setInterval(()=>{const v=Math.min(100,p[id]+3+Math.random()*8);if(v>=100){stop(id);$('say').textContent=by(id).n+' installed'}set(id,v)},200)}
+
+$('rows').innerHTML=A.map(a=>`<div class="row">${ic(a)}<div><b>${a.n}</b><a href="https://${a.site}/">${a.site}</a>${a.play?`<a href="${a.play}">Play Store page</a>`:'<span>Play Store link needed</span>'}</div><input type="checkbox" class="sw" id="sw-${a.id}" aria-label="${a.n} is on this phone"></div>`).join('');
+A.forEach(a=>$('sw-'+a.id).onchange=e=>{stop(a.id);set(a.id,e.target.checked?100:0)});
+$('glass').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||t.closest('.keys')){if(e.target.matches('.one,.note')){stack=['home'];draw()}return}const d=t.dataset;
+  if(d.a)tap(d.a);else if(d.in)install(d.in);else if(d.un){stop(d.un);set(d.un,0)}else if(d.run)run(d.run);else if('one'in d)go('one');else if('back'in d)back();
+  else if(t.id==='lang'){lang=lang==='en'?'bn':'en';draw()}});
+$('back').onclick=back;$('homeKey').onclick=()=>{stack=['home'];draw()};
+$('reset').onclick=()=>{A.forEach(a=>stop(a.id));p=START();stack=['home','one'];lang='en';sync();draw()};
+function sync(){A.forEach(a=>$('sw-'+a.id).checked=p[a.id]>=100)}
+const boot=d=>{if(d&&d.p){p=d.p;for(const k in p)if(p[k]<100)p[k]=0;lang=d.lang||'en'}sync();draw()};
+const h=window.claude?.hot;h?.snapshot?.(()=>({p,lang}));h?.ready?h.ready(boot):boot(h?.data);
+}
+</script>
+</body>
+</html>
